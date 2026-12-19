@@ -1,3 +1,3 @@
-# ¿qué.bqn?
+# qu
 
 Questions for Big Questions Notation
