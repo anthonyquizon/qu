@@ -1,4 +1,5 @@
 #!/usr/bin/env bqn
+
 ⟨F,vm,code⟩←•Import "lib.bqn"
 ⟨rs,shade,red,blue,grey,Gradient⟩←code
 e←@+27 ⋄ fr←1÷30 ⋄ nl←@+10                                        # fr: frames per second
@@ -24,11 +25,46 @@ Out←{
   •Out Fmt ⌊0.5+n×𝕩÷(⌈´-⌊´)⥊𝕩
 }
 
-⟨Range⟩←•MakeRand 0
-#z←2‿2‿3‿9⥊10 Range 100
-#•SHOW z
-#Out z
-#•Out rs
+Tree←{𝕊d:
+  s←×d-⌜1+↕⌈´d
+  a←1=(⊢+⊣×0=⊢)`⌾⌽¬s
+  ⥊˘(a∧1+s+«a)⊏4‿2⥊"  └─├─│ "
+}
+
+•Out˘Tree 0‿1‿2‿3‿1‿2‿3
+•Out˘Tree 0‿1‿2‿3‿3‿1‿1
+•Out˘Tree 0‿1‿2‿3‿3‿2‿3‿3‿1‿1
+
+#•SHOW (i×d) + (¬i)×m
+
+
+#eg.
+#@ F "Foo" → "a"
+#├─@ F "Foo" → "a"
+#│ └─@ F "Foo" → "bc"
+#│   └─ "a" F "Bar" → "c"
+#└─@ F "Foo" → "a"
+#  └─@ F "Foo" → "bc"
+#    └─ "a" F "Bar" → "c"
+
+#@ F "Foo" → "a"
+#├─@ F "Foo" → "a"
+#│ ├─@ F "Foo" → "bc"
+#│ │ ├─ "a" F "Bar" → "c"
+#│ │ └─ "a" F "Bar" → "c"
+#│ └─@ F "Foo" → "bc"
+#│   ├─ "a" F "Bar" → "c"
+#│   └─ "a" F "Bar" → "c"
+#├─"b" F "baz"  → "d"
+#└─"b" F "baz"  → "d"
+
+#@ F "Foo" → "a"
+#├─@ F "Foo" → "a"
+#│ └─@ F "Foo" → "bc"
+#│   ├─ "a" F "Bar" → "c"
+#│   └─ "a" F "Bar" → "c"
+#├─"b" F "baz"  → "d"
+#└─"b" F "baz"  → "d"
 
 
 Input⇐{
