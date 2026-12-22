@@ -17,7 +17,7 @@ Fmt‿· ← F ⟨
   •Type
   •Decompose
   gl
-  Repr                        # Format number
+  Repr                                                            # Format number
 ⟩
 
 Out←{
@@ -25,25 +25,12 @@ Out←{
   •Out Fmt ⌊0.5+n×𝕩÷(⌈´-⌊´)⥊𝕩
 }
 
-Tree←{𝕊d:
-  s←×d-⌜1+↕⌈´d
-  a←1=(⊢+⊣×0=⊢)`⌾⌽¬s
-  ⥊˘(a∧1+s+«a)⊏4‿2⥊"  └─├─│ "
-}
-
-#Render←{
-#  [d,f]←⍉>𝕩
-#  c←"  └─├─│ "
-#  s←×d-⌜↕1+⌈´d
-#  a←1=(⊢+⊣×0=⊢)`⌾⌽¬s
-#  •OUT¨ ∾¨<˘((«˘a∧1+s+«a)∨(4+↕≠d)×s=0)⊏(<˘4‿2⥊"  └─├─│ ")∾f
-#}
 
 FmtStack←{
-  d‿f←<˘⍉>𝕩
-  s←×d-⌜1+↕⌈´d
-  a←1=(⊢+⊣×0=⊢)`⌾⌽¬s
-  f∾˜¨(2×d)↑¨<˘⥊˘(a∧1+s+«a)⊏4‿2⥊"  └─├─│ "
+  d‿f←<˘⍉>𝕩                                                       # d: depth per node, f: label per node
+  s←×d-⌜1+↕⌈´d                                                    # s: row×level region, 1 left of node, 0 own column, ¯1 past node
+  a←1=(⊢+⊣×0=⊢)`⌾⌽¬s                                              # a: level continues at/below row (next decisive cell is a sibling)
+  ∾(@+10)∾¨f∾˜¨(2×d)↑¨<˘⥊˘(a∧1+s+«a)⊏4‿2⥊"  └─├─│ "                        # glyph rows cut to 2×depth, label appended
 }
 
 FmtStack ⟨
@@ -147,3 +134,4 @@ Write←{
 #}
 
 #re←•ReBQN {Postcompile⇐Postcompile}
+
