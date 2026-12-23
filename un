@@ -1,2 +1,3 @@
 # run dev version of bqn with assumption that its in an adjacent folder from this project
+# TODO run entr
 ../CBQN/bqn qu.bqn $@

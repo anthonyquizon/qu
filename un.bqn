@@ -1,6 +1,6 @@
 #!/usr/bin/env bqn
 
-⟨F,vm,code⟩←•Import "lib.bqn"
+⟨F,vm,code⟩←•Import "util.bqn"
 ⟨rs,shade,red,blue,grey,Gradient⟩←code
 e←@+27 ⋄ fr←1÷30 ⋄ nl←@+10                                        # fr: frames per second
 # BQN primitive glyphs: functions, 1-modifiers, 2-modifiers
@@ -25,12 +25,11 @@ Out←{
   •Out Fmt ⌊0.5+n×𝕩÷(⌈´-⌊´)⥊𝕩
 }
 
-
 FmtStack←{
   d‿f←<˘⍉>𝕩                                                       # d: depth per node, f: label per node
   s←×d-⌜1+↕⌈´d                                                    # s: row×level region, 1 left of node, 0 own column, ¯1 past node
   a←1=(⊢+⊣×0=⊢)`⌾⌽¬s                                              # a: level continues at/below row (next decisive cell is a sibling)
-  ∾(@+10)∾¨f∾˜¨(2×d)↑¨<˘⥊˘(a∧1+s+«a)⊏4‿2⥊"  └─├─│ "                        # glyph rows cut to 2×depth, label appended
+  ∾(@+10)∾¨f∾˜¨(2×d)↑¨<˘⥊˘(a∧1+s+«a)⊏4‿2⥊"  └─├─│ "               # glyph rows cut to 2×depth, label appended
 }
 
 FmtStack ⟨
@@ -42,13 +41,6 @@ FmtStack ⟨
   2‿"Foo 'dsdsf' → 'f'"
   3‿"F 'g' → 'g'"
 ⟩
-
-#•Out˘Tree 0‿1‿2‿3‿1‿2‿3
-#•Out˘Tree 0‿1‿2‿3‿3‿1‿1
-#•Out˘Tree 0‿1‿2‿3‿3‿2‿3‿3‿1‿1
-
-#•SHOW (i×d) + (¬i)×m
-
 
 #eg.
 #@ F "Foo" → "a"
@@ -96,17 +88,17 @@ Write←{
   𝕩
 }
 
+Postcompile←{
+  bc‿const‿blk‿bdy‿(s‿e)‿tok ← 𝕩
+  ba‿·‿·‿· ← vm.inst
+  Se←≠(>/⊢)∾⟜≠{(⊏˜𝕨)𝕊⍟(≠○(¯1⊸⊑))𝕩∾𝕩⊏𝕨}⟨0⟩˙
+  m←(≠↑·/⁼Se) (↕≠bc)+1+ba(⊣⊏˜≠⊸>×⊢)bc
 
+  # Patch all assignments and sets
 
-#Postcompile←{
-  #bc‿const‿blk‿bdy‿(s‿e)‿tok ← 𝕩
-  #ba‿·‿·‿· ← vm.inst
-  #Se←≠(>/⊢)∾⟜≠{(⊏˜𝕨)𝕊⍟(≠○(¯1⊸⊑))𝕩∾𝕩⊏𝕨}⟨0⟩˙
-  #m←(≠↑·/⁼Se) (↕≠bc)+1+ba(⊣⊏˜≠⊸>×⊢)bc
+  •SHOW m
 
-  ## Patch all assignments and sets
-
-  ##•SHOW [b,m, m∧⟨varm⟩∊˜b, m∧⟨setn,setu⟩∊˜b]
+  # •SHOW [b,m, m∧⟨varm⟩∊˜b, m∧⟨setn,setu⟩∊˜b]
   ## starts bdy indices ⊑¨bdy
   #starts←⊑¨bdy
   #n←⊑const⊐@
@@ -120,7 +112,7 @@ Write←{
   
   ## TODO assign location and run with fn2c
   #{
-    #c←1+(≠¨in)⌾(p⊸⊏) 0¨bc                                                   # expand values eg 1 1 1 1 5 1 1
+    c←1+(≠¨in)⌾(p⊸⊏) 0¨bc                                         # expand values eg 1 1 1 1 5 1 1
     #o←(+`c)-c                                                               # offset positions of every old word
     #m←∧⟜»c/1≠c
     #bc↩(∾in)⌾((/m)⊸⊏) c/bc
@@ -130,8 +122,11 @@ Write←{
     ## TODO fix tok
   #}
   
-  #⟨bc, const∾⟨Write⟩, blk, bdy, s‿e, tok⟩
-#}
+  # ⟨bc, const∾⟨Write⟩, blk, bdy, s‿e, tok⟩
+  ⟨bc, const, blk, bdy, s‿e, tok⟩
+}
 
-#re←•ReBQN {Postcompile⇐Postcompile}
+•SHOW •state
+re←•ReBQN {Postcompile⇐Postcompile}
+•state Re "•Import ""cases/01.bqn"""
 
