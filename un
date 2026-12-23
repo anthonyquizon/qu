@@ -1,3 +1,19 @@
-# run dev version of bqn with assumption that its in an adjacent folder from this project
-# TODO run entr
-../CBQN/bqn qu.bqn $@
+#!/bin/sh
+# Runs main.bqn in the foreground, and re-runs worker.bqn whenever src/ changes.
+# Assumes dev version of cbqn with in an adjacent folder from this project
+# entr -n: leave the keyboard to main.bqn   
+#      -r: restart the worker   
+#      -d: exit on a new file, so the list is rebuilt
+#
+# kill 0: stop everything started here
+
+# TODO recorded stdout where?
+un="$(dirname "$0")/un.bqn"; bqn=${BQN:-../CBQN/BQN}
+trap 'trap - TERM; stty sane; kill 0' EXIT   
+while sleep .1; do 
+    find . -name '*.bqn' | entr -dnr "$bqn" "$un" -record "$@";
+# done >.un 2>&1 &
+done &
+
+# "$bqn" "$un" -replay "$@"
+# wait

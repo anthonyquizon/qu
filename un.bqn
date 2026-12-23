@@ -112,7 +112,7 @@ Postcompile←{
   
   ## TODO assign location and run with fn2c
   #{
-    c←1+(≠¨in)⌾(p⊸⊏) 0¨bc                                         # expand values eg 1 1 1 1 5 1 1
+    #c←1+(≠¨in)⌾(p⊸⊏) 0¨bc                                         # expand values eg 1 1 1 1 5 1 1  echo "$bqn"
     #o←(+`c)-c                                                               # offset positions of every old word
     #m←∧⟜»c/1≠c
     #bc↩(∾in)⌾((/m)⊸⊏) c/bc
@@ -126,7 +126,18 @@ Postcompile←{
   ⟨bc, const, blk, bdy, s‿e, tok⟩
 }
 
-•SHOW •state
-re←•ReBQN {Postcompile⇐Postcompile}
-•state Re "•Import ""cases/01.bqn"""
+Replay←{𝕊:
+  •SHOW "replay!"
+  𝕩
+}
 
+Record←{𝕊:
+  •SHOW "record!"∾𝕩
+  #re←•ReBQN {Postcompile⇐Postcompile}
+  #•state Re "•Import """∾𝕩∾""""
+}
+
+{ ⟨"-replay"⟩: Replay@
+; ⟨"-record"⟩: Record "woo"
+; •SHOW "test"
+} 1↑•args
